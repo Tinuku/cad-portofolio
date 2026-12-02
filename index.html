@@ -7,11 +7,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,500;62..125,700&display=swap" rel="stylesheet">
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
-    :root { --ink: #121417; --soft: #63676d; --bg: #e4e5e6; --box: #eef0f1; --line: #bfc3c8; --blue: #1d4f91; }
+    :root { --ink: #121417; --soft: #63676d; --bg: #e4e5e6; --box: #eef0f1; --line: #bfc3c8; }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Archivo", Arial, sans-serif; font-size: 15px; }
     a { color: inherit; text-underline-offset: 3px; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 48px; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 48px; }
 
     .top { display: flex; justify-content: flex-end; margin-bottom: 36px; }
     .lang { display: flex; border: 1px solid var(--ink); }
@@ -24,34 +24,49 @@
     h1 span { color: var(--soft); font-weight: 400; }
     header p { margin: 0; color: var(--soft); max-width: 34ch; line-height: 1.55; }
 
-    .project { display: grid; grid-template-columns: 70px 1fr 300px; gap: 28px; padding: 36px 0; border-bottom: 1px solid var(--line); align-items: start; }
-    .num { font-weight: 700; font-stretch: 75%; font-size: 52px; line-height: .85; color: transparent; -webkit-text-stroke: 1.2px var(--ink); }
-    .frame { position: relative; border: 1px solid var(--ink); background: var(--box); }
-    .frame::before, .frame::after { content: ""; position: absolute; width: 14px; height: 14px; border: 0 solid var(--ink); }
-    .frame::before { top: -7px; left: -7px; border-top-width: 1px; border-left-width: 1px; }
-    .frame::after  { bottom: -7px; right: -7px; border-bottom-width: 1px; border-right-width: 1px; }
-    model-viewer { display: block; width: 100%; height: 380px; --poster-color: transparent; background: transparent; }
-    .frame small { position: absolute; left: 10px; bottom: 8px; font-size: 11px; color: var(--soft); letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
+    /* filter bar */
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 24px 0 18px; }
+    .count { font-size: 13px; color: var(--soft); letter-spacing: .04em; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filters button { font: 500 12px "Archivo", sans-serif; border: 1px solid var(--ink); background: none; padding: 5px 10px; cursor: pointer; color: var(--ink); }
+    .filters button.on { background: var(--ink); color: var(--bg); }
 
-    .text h2 { font-weight: 700; font-stretch: 85%; font-size: 26px; line-height: 1.05; margin: 0 0 12px; }
-    .text p { margin: 0 0 16px; line-height: 1.6; }
-    .text ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
-    .text li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-    .text li b { font-weight: 400; color: var(--soft); }
+    /* dex grid */
+    .dex { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 14px; }
+    .card { background: var(--box); border: 1px solid var(--ink); cursor: pointer; text-align: left; padding: 0; font: inherit; color: inherit;
+            display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+    .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 4px 4px 0 var(--ink); outline: none; }
+    .card .no { font-weight: 700; font-stretch: 75%; font-size: 13px; padding: 8px 10px 0; color: var(--soft); letter-spacing: .04em; }
+    .card img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; padding: 2px 8px; }
+    .card .name { font-weight: 700; font-stretch: 85%; font-size: 13.5px; line-height: 1.15; padding: 0 10px; min-height: 2.3em; }
+    .types { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 10px 10px; }
+    .type { font-size: 10.5px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; padding: 2px 6px; border: 1px solid currentColor; }
+    .t-print { color: #1b6b4f; } .t-custom { color: #8a3b12; } .t-design { color: #3b3489; } .t-uni { color: #185fa5; } .t-electro { color: #854f0b; } .t-autocad { color: #a32d2d; } .t-fusion { color: #c2410c; } .t-drawing { color: #444441; }
 
-    .group { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
-             margin-top: 44px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
-    .group h3 { margin: 0; font-weight: 700; font-stretch: 75%; text-transform: uppercase; font-size: 30px; letter-spacing: .01em; }
-    .group span { color: var(--soft); font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
-    .drawing { display: flex; align-items: center; justify-content: center; height: 380px; padding: 24px; background: #fff; }
-    .drawing img { max-width: 100%; max-height: 100%; display: block; }
-    .text a.dl { display: inline-block; margin-top: 14px; font-size: 13px; }
+    /* detail dialog */
+    dialog { border: 1px solid var(--ink); padding: 0; width: min(920px, 94vw); background: var(--bg); color: var(--ink); }
+    dialog::backdrop { background: rgba(18,20,23,.55); }
+    .detail { display: grid; grid-template-columns: 1fr 300px; }
+    .detail model-viewer { display: block; width: 100%; height: min(70vh, 520px); background: var(--box); --poster-color: transparent; border-right: 1px solid var(--ink); }
+    .info { padding: 22px; position: relative; }
+    .info .no { font-weight: 700; font-stretch: 75%; font-size: 40px; line-height: .9; color: transparent; -webkit-text-stroke: 1.1px var(--ink); }
+    .info h2 { font-weight: 700; font-stretch: 85%; font-size: 24px; line-height: 1.1; margin: 10px 0 8px; }
+    .info p { margin: 12px 0 16px; line-height: 1.55; }
+    .info .types { padding: 0; }
+    .info ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+    .info li { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .info li b { font-weight: 400; color: var(--soft); }
+    .close { position: absolute; top: 12px; right: 12px; border: 1px solid var(--ink); background: none; width: 30px; height: 30px; cursor: pointer; font-size: 16px; color: var(--ink); }
+    .dl { display:inline-block; margin-top:14px; font-size:13px; border:1px solid var(--ink); padding:6px 10px; text-decoration:none; }
+    .dl:hover { background: var(--ink); color: var(--bg); }
+    .hint { font-size: 11px; color: var(--soft); letter-spacing: .06em; text-transform: uppercase; margin-top: 18px; }
 
-    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 28px; color: var(--soft); font-size: 13px; }
+    footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-top: 28px; margin-top: 36px; border-top: 1px solid var(--line); color: var(--soft); font-size: 13px; }
 
     @media (max-width: 760px) {
-      .project { grid-template-columns: 1fr; gap: 16px; }
-      model-viewer, .drawing { height: 300px; }
+      .dex { grid-template-columns: repeat(2, 1fr); }
+      .detail { grid-template-columns: 1fr; }
+      .detail model-viewer { height: 320px; border-right: 0; border-bottom: 1px solid var(--ink); }
     }
   </style>
 </head>
@@ -66,7 +81,12 @@
       <p data-t="intro"></p>
     </header>
 
-    <main id="list"></main>
+    <div class="bar">
+      <div class="filters" id="filters"></div>
+      <div class="count" id="count"></div>
+    </div>
+
+    <main class="dex" id="dex"></main>
 
     <footer>
       <span>© 2026 Valentin-Gabriel Marincaș</span>
@@ -74,95 +94,139 @@
     </footer>
   </div>
 
+  <dialog id="dlg">
+    <div class="detail">
+      <img id="dimg" alt="" style="display:none;width:100%;height:min(70vh,520px);object-fit:contain;background:#fff;border-right:1px solid var(--ink);padding:16px">
+      <model-viewer id="mv" camera-controls auto-rotate rotation-per-second="15deg"
+        environment-image="neutral" exposure="0.75" shadow-intensity="1.2" shadow-softness="0.6" interaction-prompt="none"></model-viewer>
+      <div class="info">
+        <button class="close" id="close" aria-label="Close">×</button>
+        <div class="no" id="d-no"></div>
+        <h2 id="d-title"></h2>
+        <div class="types" id="d-types"></div>
+        <p id="d-text"></p>
+        <ul id="d-specs"></ul>
+        <a id="d-dl" class="dl" download></a>
+        <div class="hint" id="d-hint"></div>
+      </div>
+    </div>
+  </dialog>
+
   <script>
-    // ✏️ Header text in both languages
+    // ✏️ Text in both languages
     const ui = {
       tagline: { ro: "Proiecte CAD", en: "CAD projects" },
-      intro:   { ro: "Student. Desenez 2D în AutoCAD și modelez 3D în Fusion 360. Trage de modele ca să le rotești.",
-                 en: "Student. I draw in 2D in AutoCAD and model in 3D in Fusion 360. Drag the models to spin them." },
-      hint:    { ro: "trage · zoom", en: "drag · zoom" },
-      hintImg: { ro: "click · mărește", en: "click · enlarge" },
+      intro:   { ro: "Student. Desenez 2D în AutoCAD și modelez 3D în Fusion 360. Apasă pe un proiect ca să-l deschizi.",
+                 en: "Student. I draw in 2D in AutoCAD and model in 3D in Fusion 360. Click a project to open it." },
+      hintImg: { ro: "desen tehnic 2D", en: "2D technical drawing" },
       dl:      { ro: "Descarcă fișierul", en: "Download the" },
-      dlEnd:   { ro: "", en: " file" }
+      dlEnd:   { ro: "", en: " file" },
+      hint:    { ro: "trage · zoom", en: "drag · zoom" },
+      all:     { ro: "Toate", en: "All" },
+      count:   { ro: "proiecte", en: "projects" }
+    };
+    const TYPES = {
+      print:   { ro: "Print 3D", en: "3D print" },
+      custom:  { ro: "Custom", en: "Custom" },
+      design:  { ro: "Design", en: "Design" },
+      autocad: { ro: "AutoCAD", en: "AutoCAD" },
+      fusion:  { ro: "Fusion 360", en: "Fusion 360" },
+      drawing: { ro: "Desen 2D", en: "2D drawing" },
+      uni:     { ro: "Facultate", en: "Uni" },
+      electro: { ro: "Electronică", en: "Electronics" }
     };
 
-    // ✏️ Section headings. Each project below names its group.
-    const groups = {
-      autocad: { title: { ro: "AutoCAD", en: "AutoCAD" }, note: { ro: "Desen tehnic 2D", en: "2D technical drawing" } },
-      fusion:  { title: { ro: "Fusion 360", en: "Fusion 360" }, note: { ro: "Modelare 3D · printat 3D", en: "3D modelling · 3D printed" } }
-    };
-
-    // ✏️ Your projects, in display order.
-    // 3D: put .glb files in models/ and set "model". 2D: put an .svg in drawings/ and set "drawing" (+ "file" for a download link: .dxf for drawings, .stl for 3D parts).
-    // specs: [label in Romanian, label in English, value] — value can be one string, or ["ro text", "en text"]
+    // ✏️ Projects. Add one = add an entry + models/<id>.glb + thumbs/<id>.png
+    // specs: [label RO, label EN, value]
     const projects = [
-      { group: "autocad",
+      { id: "gothic-rosette", types: ["autocad", "drawing"],
         title: { ro: "Rozetă gotică", en: "Gothic tracery rosette" },
         text:  { ro: "Rozetă în trei părți, în stilul ferestrelor gotice, construită din arce tangente. Am desenat un segment și l-am multiplicat polar de trei ori.",
                  en: "A three-part rosette in the style of Gothic window tracery, built from tangent arcs. I drew one segment, then used a polar array to repeat it three times." },
         specs: [["Program", "Software", "AutoCAD"], ["Format", "Sheet", "A3"], ["Diametru", "Diameter", "Ø276 mm"]],
         drawing: "drawings/gothic-rosette.svg", file: "drawings/gothic-rosette.dxf" },
-      { group: "fusion",
+      { id: "flashlight-case", types: ["fusion", "print", "electro"],
         title: { ro: "Carcasă și capac pentru lanternă DIY", en: "DIY flashlight case & lid" },
         text:  { ro: "Pentru o lanternă construită de mine. Nervurile interioare ghidează firul.", en: "For a flashlight I built. Inner ribs route the wire." },
         specs: [["Piese", "Parts", ["Carcasă + capac", "Case + lid"]], ["Electronică", "Electronics", "LED · 660 Ω"]],
-        model: "models/flashlight-case.glb", file: "models/stl/flashlight-case.stl" },
-      { group: "fusion",
+        file: "models/stl/flashlight-case.stl" },
+      { id: "grip-button", types: ["fusion", "custom", "print"],
         title: { ro: "Buton custom cu sigla C.R.", en: "Custom button with C.R. logo" },
         text:  { ro: "Comandă pentru o cunoștință, cu inițialele ei ca siglă.", en: "Made on request, with a friend's initials as the logo." },
         specs: [["Tip", "Type", ["Comandă custom", "Custom order"]], ["Caneluri", "Grooves", "24"]],
-        model: "models/grip-button.glb", file: "models/stl/grip-button.stl" },
-      { group: "fusion",
+        file: "models/stl/grip-button.stl" },
+      { id: "perfume-bottle", types: ["fusion", "design"],
         title: { ro: "Sticlă de parfum octogonală", en: "Octagonal perfume bottle" },
         text:  { ro: "Opt fețe, fiecare cu un panou adâncit.", en: "Eight faces, each with a recessed panel." },
         specs: [["Fețe", "Faces", "8"], ["Panou", "Panel", "9 × 44 mm, 1.2 mm"]],
-        model: "models/perfume-bottle.glb", file: "models/stl/perfume-bottle.stl" },
-      { group: "fusion",
+        file: "models/stl/perfume-bottle.stl" },
+      { id: "onion-dome-cap", types: ["fusion", "design"],
         title: { ro: "Capac cupolă bizantină", en: "Onion dome cap" },
         text:  { ro: "Inspirat de cupolele ortodoxe. Se potrivește pe sticlă.", en: "Inspired by Orthodox domes. Fits the bottle." },
         specs: [["Trepte", "Tiers", "10"], ["Gaură", "Bore", "Ø8 mm"]],
-        model: "models/onion-dome-cap.glb", file: "models/stl/onion-dome-cap.stl" },
+        file: "models/stl/onion-dome-cap.stl" },
     ];
 
-    let lang = "ro";                                   // Romanian loads first
+    let lang = "ro", filter = "all", openIdx = -1;
     try { lang = localStorage.getItem("lang") || "ro"; } catch (e) {}
+    const no = i => "#" + String(i + 1).padStart(3, "0");
+    const typeTag = t => `<span class="type t-${t}">${TYPES[t][lang]}</span>`;
 
-    // Build the project rows once (so the 3D models don't reload when switching language)
-    // A section heading appears wherever the group changes.
-    const media = p => p.drawing
-      ? `<a class="drawing" href="${p.drawing}" target="_blank" rel="noopener"><img src="${p.drawing}" alt="" loading="lazy"></a>
-         <small data-t="hintImg"></small>`
-      : `<model-viewer src="${p.model}" ${p.orbit ? `camera-orbit="${p.orbit}"` : ""} camera-controls auto-rotate rotation-per-second="15deg"
-            environment-image="neutral" exposure="0.75" shadow-intensity="1.2" shadow-softness="0.6" interaction-prompt="none" loading="lazy"></model-viewer>
-         <small data-t="hint"></small>`;
-    document.getElementById("list").innerHTML = projects.map((p, i) => `
-      ${i === 0 || projects[i - 1].group !== p.group
-        ? `<div class="group"><h3 data-g="${p.group}" data-gk="title"></h3><span data-g="${p.group}" data-gk="note"></span></div>` : ""}
-      <article class="project">
-        <div class="num">${String(i + 1).padStart(2, "0")}</div>
-        <div class="frame">${media(p)}</div>
-        <div class="text">
-          <h2 data-p="${i}" data-k="title"></h2>
-          <p data-p="${i}" data-k="text"></p>
-          <ul>${p.specs.map((s, j) => `<li><b data-p="${i}" data-s="${j}"></b><span data-p="${i}" data-v="${j}"></span></li>`).join("")}</ul>
-          ${p.file ? `<a class="dl" href="${p.file}" download><span data-t="dl"></span> ${p.file.split(".").pop().toUpperCase()}<span data-t="dlEnd"></span></a>` : ""}
-        </div>
-      </article>`).join("");
+    function render() {
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-t]").forEach(el => el.textContent = ui[el.dataset.t][lang]);
+      document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
 
-    function setLang(l) {
-      lang = l;
-      try { localStorage.setItem("lang", l); } catch (e) {}
-      document.documentElement.lang = l;
-      document.querySelectorAll("[data-t]").forEach(el => el.textContent = ui[el.dataset.t][l]);
-      document.querySelectorAll("[data-g]").forEach(el => el.textContent = groups[el.dataset.g][el.dataset.gk][l]);
-      document.querySelectorAll("[data-k]").forEach(el => el.textContent = projects[el.dataset.p][el.dataset.k][l]);
-      document.querySelectorAll("[data-v]").forEach(el => { const v = projects[el.dataset.p].specs[el.dataset.v][2];
-        el.textContent = Array.isArray(v) ? v[l === "ro" ? 0 : 1] : v; });
-      document.querySelectorAll("[data-s]").forEach(el => el.textContent = projects[el.dataset.p].specs[el.dataset.s][l === "ro" ? 0 : 1]);
-      document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+      const used = [...new Set(projects.flatMap(p => p.types))];
+      document.getElementById("filters").innerHTML =
+        [`<button data-f="all" class="${filter === "all" ? "on" : ""}">${ui.all[lang]}</button>`]
+        .concat(used.map(t => `<button data-f="${t}" class="${filter === t ? "on" : ""}">${TYPES[t][lang]}</button>`)).join("");
+      document.querySelectorAll("#filters button").forEach(b => b.onclick = () => { filter = b.dataset.f; render(); });
+
+      const shown = projects.map((p, i) => ({ p, i })).filter(({ p }) => filter === "all" || p.types.includes(filter));
+      document.getElementById("count").textContent = `${shown.length} / ${projects.length} ${ui.count[lang]}`;
+      document.getElementById("dex").innerHTML = shown.map(({ p, i }) => `
+        <button class="card" data-i="${i}">
+          <span class="no">${no(i)}</span>
+          <img src="${p.drawing || `thumbs/${p.id}.png`}" alt="" loading="lazy">
+          <span class="name">${p.title[lang]}</span>
+          <span class="types">${p.types.slice(0, 2).map(typeTag).join("")}</span>
+        </button>`).join("");
+      document.querySelectorAll(".card").forEach(c => c.onclick = () => open(+c.dataset.i));
+      if (openIdx >= 0) fillDetail(openIdx);
     }
-    document.querySelectorAll(".lang button").forEach(b => b.onclick = () => setLang(b.dataset.l));
-    setLang(lang);
+
+    function fillDetail(i) {
+      const p = projects[i];
+      document.getElementById("d-no").textContent = no(i);
+      document.getElementById("d-title").textContent = p.title[lang];
+      document.getElementById("d-types").innerHTML = p.types.map(typeTag).join("");
+      document.getElementById("d-text").textContent = p.text[lang];
+      document.getElementById("d-specs").innerHTML = p.specs.map(s => `<li><b>${lang === "ro" ? s[0] : s[1]}</b>${Array.isArray(s[2]) ? s[2][lang === "ro" ? 0 : 1] : s[2]}</li>`).join("");
+      const dl = document.getElementById("d-dl");
+      dl.style.display = p.file ? "inline-block" : "none";
+      if (p.file) { dl.href = p.file; dl.textContent = `${ui.dl[lang]} ${p.file.split(".").pop().toUpperCase()}${ui.dlEnd[lang]} ↓`; }
+      document.getElementById("d-hint").textContent = p.drawing ? ui.hintImg[lang] : ui.hint[lang];
+    }
+
+    const dlg = document.getElementById("dlg"), mv = document.getElementById("mv");
+    function open(i) {
+      openIdx = i; fillDetail(i);
+      const p = projects[i], img = document.getElementById("dimg");
+      img.style.display = p.drawing ? "block" : "none";
+      mv.style.display = p.drawing ? "none" : "block";
+      if (p.drawing) { img.src = p.drawing; mv.removeAttribute("src"); }
+      else { mv.src = `models/${p.id}.glb`; mv.cameraOrbit = p.orbit || "auto auto auto"; }
+      dlg.showModal();
+    }
+    document.getElementById("close").onclick = () => dlg.close();
+    dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener("close", () => { openIdx = -1; });
+
+    document.querySelectorAll(".lang button").forEach(b => b.onclick = () => {
+      lang = b.dataset.l; try { localStorage.setItem("lang", lang); } catch (e) {} render();
+    });
+    render();
   </script>
 </body>
 </html>
